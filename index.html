@@ -1,1 +1,1012 @@
-<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Index</title>\n</head>\n<body>\n    <p>Current Date and Time (UTC - YYYY-MM-DD HH:MM:SS formatted): 2026-03-24 20:50:04</p>\n    <p>Current User's Login: RodrigoSteinhorst359</p>\n</body>\n</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cálculo de Potência — Splitters FTTH</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f0ee;
+    --panel: #fafaf8;
+    --panel2: #f0f0ee;
+    --border: #d8d8d4;
+    --accent: #1a1a1a;
+    --green: #2a2a2a;
+    --yellow: #888;
+    --red: #1a1a1a;
+    --text: #1a1a1a;
+    --muted: #888;
+    --font-mono: 'IBM Plex Mono', monospace;
+    --font: 'IBM Plex Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; }
+
+  header {
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 14px 28px; display: flex; align-items: center; gap: 14px;
+  }
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: #1a1a1a;
+    border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 17px;
+  }
+  header h1 { font-size: 16px; font-weight: 600; color: #1a1a1a; }
+  header span { font-size: 11px; color: var(--muted); margin-left: 8px; font-family: var(--font-mono); }
+
+  .container { display: grid; grid-template-columns: 1fr; min-height: calc(100vh - 57px); position: relative; }
+
+  /* Settings panel overlay */
+  .sidebar {
+    position: fixed; top: 57px; left: 0; bottom: 0; width: 300px;
+    background: var(--panel); border-right: 1px solid var(--border);
+    padding: 20px 16px; overflow-y: auto; z-index: 100;
+    transform: translateX(-100%);
+    transition: transform .25s cubic-bezier(.4,0,.2,1);
+    box-shadow: 4px 0 24px rgba(0,0,0,0.07);
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  /* Overlay backdrop */
+  .overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.18);
+    z-index: 99; backdrop-filter: blur(1px);
+  }
+  .overlay.show { display: block; }
+
+  /* Settings button in header */
+  .cfg-btn {
+    margin-left: auto; width: 36px; height: 36px; border-radius: 8px;
+    border: 1px solid var(--border); background: transparent; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: #888; transition: all .15s; flex-shrink: 0;
+  }
+  .cfg-btn:hover { background: var(--bg); color: #1a1a1a; border-color: #bbb; }
+  .cfg-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+
+  .sidebar-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .sidebar-header span { font-size: 12px; font-weight: 700; color: #555; letter-spacing: .06em; text-transform: uppercase; }
+  .sidebar-close {
+    width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+    background: transparent; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; color: #aaa; font-size: 16px; transition: all .15s;
+  }
+  .sidebar-close:hover { background: var(--bg); color: #1a1a1a; }
+
+  .sec { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #aaa; margin: 18px 0 10px; }
+  .sec:first-child { margin-top: 0; }
+  label { display: block; font-size: 11px; color: var(--muted); margin: 10px 0 3px; }
+  input[type=number], select {
+    width: 100%; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 5px; color: var(--text); font-family: var(--font-mono);
+    font-size: 13px; padding: 7px 9px; outline: none; transition: border-color .15s;
+  }
+  input[type=number]:focus, select:focus { border-color: #1a1a1a; }
+  select option { background: #fafaf8; color: #1a1a1a; }
+  .hint { font-size: 10px; color: #bbb; margin-top: 2px; }
+
+  .btn {
+    width: 100%; background: #1a1a1a;
+    color: #fff; border: none; border-radius: 7px; font-size: 13px; font-weight: 700;
+    letter-spacing: .04em; padding: 11px; cursor: pointer; margin-top: 18px;
+    transition: opacity .15s; font-family: var(--font);
+  }
+  .btn:hover { opacity: .82; }
+  .btn-sec { background: transparent; color: #555; border: 1px solid var(--border); margin-top: 7px; }
+  .btn-sec:hover { border-color: #1a1a1a; color: #1a1a1a; }
+
+  .main { padding: 20px; overflow-x: auto; background: var(--bg); }
+
+  .tabs { display: flex; gap: 2px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .tab { font-size: 12px; padding: 7px 15px; cursor: pointer; border-bottom: 2px solid transparent; color: var(--muted); transition: all .15s; font-weight: 500; }
+  .tab.active { color: #1a1a1a; border-bottom-color: #1a1a1a; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .tbl-wrap { overflow-x: auto; }
+  table.ct { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+  table.ct th {
+    background: #ebebea; border: 1px solid var(--border);
+    padding: 7px 10px; font-size: 11px; color: #888; font-weight: 600;
+    white-space: nowrap; text-align: center;
+  }
+  table.ct th.cto-head { color: #1a1a1a; font-family: var(--font-mono); font-size: 12px; min-width: 110px; }
+  table.ct td { border: 1px solid var(--border); padding: 5px 8px; background: var(--panel); white-space: nowrap; vertical-align: middle; }
+  table.ct td.lbl { background: #f4f4f2; font-size: 11px; color: #888; min-width: 230px; padding: 5px 12px; }
+  table.ct td.grp { background: #ebebea !important; font-size: 10px !important; color: #555 !important; letter-spacing: .08em !important; text-transform: uppercase !important; font-weight: 700 !important; padding: 4px 12px !important; }
+  table.ct input, table.ct select {
+    width: 100%; min-width: 80px; background: transparent; border: 1px solid transparent;
+    font-size: 12px; font-family: var(--font-mono); padding: 3px 5px; color: var(--text);
+    outline: none;
+  }
+  table.ct input:focus, table.ct select:focus { border-color: #1a1a1a; background: #fff; border-radius: 3px; }
+  .mono { font-family: var(--font-mono); font-size: 12px; text-align: right; padding: 4px 9px !important; }
+  .ok   { color: #1a1a1a; font-weight: 600; }
+  .warn { color: #888; font-weight: 600; }
+  .bad  { color: #1a1a1a; font-weight: 600; text-decoration: underline; }
+  .blue { color: #555; }
+  .cyan { color: #1a1a1a; font-weight: 600; }
+  .dim  { color: #ccc; font-style: italic; font-size: 11px; }
+
+  .empty { text-align: center; padding: 60px 20px; color: #bbb; }
+  .empty .ico { font-size: 44px; margin-bottom: 14px; opacity: .2; }
+
+  #diagWrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 20px 24px; }
+
+  .diag-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--panel); border: 1px solid var(--border);
+    border-bottom: none; border-radius: 9px 9px 0 0;
+    padding: 10px 16px;
+  }
+  .diag-title { font-size: 12px; font-weight: 600; color: #555; letter-spacing: .03em; }
+  .diag-export-btns { display: flex; gap: 6px; }
+  .export-btn {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; font-family: var(--font);
+    padding: 5px 12px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg); color: #555;
+    transition: all .15s; letter-spacing: .03em;
+  }
+  .export-btn:hover { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .export-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .export-btn.loading { opacity: .7; cursor: wait; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 11px; color: #aaa; margin-top: 10px; }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+  /* ── Mobile card layout for table ────────────────────────────── */
+  .cto-cards { display: none; }
+  .cto-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    margin-bottom: 12px; overflow: hidden;
+  }
+  .cto-card-head {
+    background: #1a1a1a; color: #fff; padding: 10px 14px;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cto-card-head .sig-badge {
+    font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 600;
+    background: rgba(255,255,255,0.12);
+  }
+  .cto-card-body { padding: 12px 14px; }
+  .cto-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 0; border-bottom: 1px solid var(--border); gap: 8px;
+  }
+  .cto-row:last-child { border-bottom: none; }
+  .cto-row .rl { font-size: 11px; color: #888; flex-shrink: 0; }
+  .cto-row .rv { font-family: var(--font-mono); font-size: 12px; color: #1a1a1a; text-align: right; }
+  .cto-row .rv.ok  { color: #16a34a; font-weight: 700; }
+  .cto-row .rv.warn { color: #d97706; font-weight: 700; }
+  .cto-row .rv.bad  { color: #e03e3e; font-weight: 700; }
+  .cto-row .rv.dim  { color: #ccc; }
+  .cto-section { font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #bbb; padding: 8px 0 4px; }
+
+  /* Editable fields in cards — full width, proper touch targets */
+  .cto-row { flex-wrap: wrap; }
+  .cto-row .rl { min-width: 120px; }
+  .cto-row .rv { flex: 1; }
+  .cto-row input[type=number] {
+    width: 100%; font-size: 14px; padding: 8px 10px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text); font-family: var(--font-mono);
+    text-align: right; -moz-appearance: textfield; outline: none;
+  }
+  .cto-row input[type=number]:focus { border-color: #1a1a1a; }
+  .cto-row select {
+    width: 100%; font-size: 14px; padding: 8px 10px;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text); font-family: var(--font-mono);
+    appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+    padding-right: 28px; cursor: pointer; outline: none;
+  }
+  .cto-row select:focus { border-color: #1a1a1a; }
+  /* Full-row layout for select fields on mobile */
+  .cto-row.full { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .cto-row.full .rl { margin-bottom: 0; }
+  .cto-row.full .rv { width: 100%; }
+
+  @media (max-width: 640px) {
+    header { padding: 12px 16px; }
+    header h1 { font-size: 14px; }
+    header span { display: none; }
+    .logo-icon { width: 30px; height: 30px; font-size: 15px; }
+    .main { padding: 12px; }
+    .tabs { gap: 0; }
+    .tab { font-size: 11px; padding: 7px 12px; }
+    .tbl-wrap { display: none; }
+    .cto-cards { display: block; }
+    #diagWrap { padding: 12px 10px; }
+    .legend { gap: 10px; font-size: 10px; }
+    .sidebar { width: 100%; max-width: 100%; }
+  }
+
+  @media (min-width: 641px) and (max-width: 900px) {
+    header h1 { font-size: 15px; }
+    header span { display: none; }
+    .sidebar { width: 280px; }
+    .main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">⬡</div>
+  <div>
+    <h1>Cálculo de Potência — Splitters FTTH</h1>
+    <span>Topologia Barramento · Balanceados &amp; Desbalanceados</span>
+  </div>
+  <button class="cfg-btn" id="cfgBtn" onclick="toggleSidebar()" title="Configurações">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+</header>
+
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="container">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span>Configurações</span>
+      <button class="sidebar-close" onclick="toggleSidebar()">✕</button>
+    </div>
+
+    <div class="sec">OLT</div>
+    <label>Potência de Transmissão OLT (dBm)</label>
+    <input type="number" id="potOLT" value="3" step="0.1">
+
+    <div class="sec">Parâmetros</div>
+    <label>Perda por Conector (dB)</label>
+    <input type="number" id="perdaC" value="0.5" step="0.1">
+    <div class="hint">Padrão planilha: 0,5 dB</div>
+    <label>Perda por Fusão (dB)</label>
+    <input type="number" id="perdaF" value="0.1" step="0.01">
+    <div class="hint">Padrão planilha: 0,1 dB</div>
+    <label>Atenuação da Fibra (dB/km)</label>
+    <input type="number" id="atFib" value="0.35" step="0.01">
+    <div class="hint">Padrão planilha: 0,35 dB/km</div>
+
+    <div class="sec">Topologia</div>
+    <label>Quantidade de CTOs no barramento</label>
+    <select id="numCTOs">
+      <option value="1">1 CTO</option><option value="2">2 CTOs</option>
+      <option value="3">3 CTOs</option><option value="4" selected>4 CTOs</option>
+      <option value="5">5 CTOs</option><option value="6">6 CTOs</option>
+      <option value="7">7 CTOs</option><option value="8">8 CTOs</option>
+      <option value="9">9 CTOs</option><option value="10">10 CTOs</option>
+      <option value="12">12 CTOs</option><option value="16">16 CTOs</option>
+    </select>
+
+    <div class="sec">Limites de Sinal</div>
+    <label>Sinal mínimo aceitável (dBm)</label>
+    <input type="number" id="limMin" value="-27" step="0.5">
+    <label>Limite de atenção (dBm)</label>
+    <input type="number" id="limAt" value="-24" step="0.5">
+
+    <button class="btn" onclick="calcular()">⚡ Calcular</button>
+    <button class="btn btn-sec" onclick="resetar()">↺ Restaurar Padrão</button>
+  </div>
+
+  <div class="main">
+    <div id="tabs" style="display:none">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('tTabela',this)">📊 Tabela</div>
+        <div class="tab" onclick="switchTab('tDiagrama',this)">🔗 Diagrama</div>
+      </div>
+    </div>
+    <div id="tTabela" class="tab-content active">
+      <div id="tblWrap">
+        <div class="empty"><div class="ico">⬡</div><p>Configure os parâmetros e clique em <strong>Calcular</strong></p></div>
+      </div>
+      <div class="cto-cards" id="ctoCards"></div>
+    </div>
+    <div id="tDiagrama" class="tab-content">
+      <div class="diag-toolbar">
+        <span class="diag-title">Diagrama de Topologia</span>
+        <div class="diag-export-btns">
+          <button class="export-btn" onclick="exportarPNG()" title="Exportar como imagem PNG">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            PNG
+          </button>
+          <button class="export-btn" onclick="exportarPDF()" title="Exportar como PDF">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            PDF
+          </button>
+        </div>
+      </div>
+      <div id="diagWrap" style="overflow-x:auto; background:var(--panel); border:1px solid var(--border); border-radius:0 0 9px 9px; padding:20px 24px;">
+        <div id="diagSVGContainer"></div>
+      </div>
+      <div class="legend" style="margin-top:12px">
+        <span><span class="dot" style="background:#7c3aed"></span>1º Nível — HUB</span>
+        <span><span class="dot" style="background:#0369a1"></span>2º Nível — Splitter</span>
+        <span><span class="dot" style="background:#b45309"></span>3º Nível — Splitter</span>
+        <span><span class="dot" style="background:#16a34a"></span>Sinal OK</span>
+        <span><span class="dot" style="background:#d97706"></span>Atenção</span>
+        <span><span class="dot" style="background:#e03e3e"></span>Fora do limite</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══ TABELAS DE ATENUAÇÃO (valores da planilha) ══════════════════════
+const BAL = { 'Ausente':0, '1:2':3.7, '1:4':7.1, '1:8':10.5, '1:16':13.7 };
+
+// DESBALANCEADOS: ramo MENOR = mais atenuação (porta local CTO)
+//                ramo MAIOR = menos atenuação (continua barramento)
+const DESBAL = {
+  'Ausente': { menor:0,    maior:0    },
+  '1:99':   { menor:21.6, maior:0.3  },
+  '2:98':   { menor:18.7, maior:0.4  },
+  '5:95':   { menor:14.6, maior:0.5  },
+  '10:90':  { menor:11.0, maior:0.7  },
+  '15:85':  { menor:9.6,  maior:1.0  },
+  '20:80':  { menor:7.9,  maior:1.4  },
+  '25:75':  { menor:6.95, maior:1.7  },
+  '30:70':  { menor:6.0,  maior:1.9  },
+  '35:65':  { menor:5.35, maior:2.3  },
+  '40:60':  { menor:4.7,  maior:2.7  },
+  '45:55':  { menor:4.15, maior:3.15 },
+  '50:50':  { menor:3.7,  maior:3.7  },
+};
+
+let RES = [], GP = {};
+// Armazenar valores dos inputs para preservar ao recalcular
+// Lista combinada balanceados + desbalanceados para o 2º splitter
+const TODOS_KEYS = ['Ausente','1:2','1:4','1:8','1:16','1:99','2:98','5:95','10:90','15:85','20:80','25:75','30:70','35:65','40:60','45:55','50:50'];
+
+// Retorna atenuação do ramo menor de qualquer splitter (para o 2º splitter usamos sempre o ramo menor/saida1)
+function atSplitter2(tipo) {
+  if (tipo === 'Ausente') return 0;
+  if (BAL[tipo] !== undefined) return BAL[tipo];           // balanceado: saída única
+  if (DESBAL[tipo] !== undefined) return DESBAL[tipo].menor; // desbalanceado: ramo menor
+  return 0;
+}
+
+// ── Default generators (regras definidas pelo usuário) ────────────────
+// Distância: CTO i → 1000 + i*250 metros
+function defDist(i)  { return 1000 + i * 250; }
+// Fusões: CTO i → 4 + i*2
+function defFus(i)   { return 4 + i * 2; }
+// Conexões: 0 para todas
+function defCon()    { return 0; }
+// Hub: Ausente (usuário define)
+function defHub()    { return 'Ausente'; }
+// Splitter CTO: Ausente (usuário define)
+function defCto()    { return 'Ausente'; }
+
+function buildDefaults() {
+  return {
+    dist: Array.from({length:16}, (_,i) => defDist(i)),
+    hub:  Array(16).fill('Ausente'),
+    cto:  Array(16).fill('Ausente'),
+    sp2:  Array(16).fill('Ausente'),
+    fus:  Array.from({length:16}, (_,i) => defFus(i)),
+    con:  Array(16).fill(0),
+  };
+}
+
+const STATE = buildDefaults();
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('overlay');
+  const btn = document.getElementById('cfgBtn');
+  const open = sb.classList.toggle('open');
+  ov.classList.toggle('show', open);
+  btn.classList.toggle('active', open);
+}
+
+function switchTab(id, el) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'tDiagrama' && RES.length) desenhar();
+}
+
+// Lê valores dos inputs da tabela desktop (prefixo d_) e salva no STATE
+function salvarState(n) {
+  for (let i = 0; i < n; i++) {
+    const d  = document.getElementById(`d_dist_${i}`);
+    const h  = document.getElementById(`d_hub_${i}`);
+    const c  = document.getElementById(`d_cto_${i}`);
+    const s2 = document.getElementById(`d_sp2_${i}`);
+    const f  = document.getElementById(`d_fus_${i}`);
+    const k  = document.getElementById(`d_con_${i}`);
+    // Só lê se o elemento existir E estiver visível (tabela desktop)
+    if (d && d.offsetParent !== null) STATE.dist[i] = parseFloat(d.value)||0;
+    if (h && h.offsetParent !== null) STATE.hub[i]  = h.value;
+    if (c && c.offsetParent !== null) STATE.cto[i]  = c.value;
+    if (s2&& s2.offsetParent!== null) STATE.sp2[i]  = s2.value;
+    if (f && f.offsetParent !== null) STATE.fus[i]  = parseFloat(f.value)||0;
+    if (k && k.offsetParent !== null) STATE.con[i]  = parseFloat(k.value)||0;
+  }
+}
+
+function calcular() {
+  const n = parseInt(document.getElementById('numCTOs').value);
+  // Salva valores atuais antes de re-renderizar
+  salvarState(n);
+
+  const potOLT = parseFloat(document.getElementById('potOLT').value);
+  const perdaC = parseFloat(document.getElementById('perdaC').value);
+  const perdaF = parseFloat(document.getElementById('perdaF').value);
+  const atFib  = parseFloat(document.getElementById('atFib').value);
+  const limMin = parseFloat(document.getElementById('limMin').value);
+  const limAt  = parseFloat(document.getElementById('limAt').value);
+
+  GP = { potOLT, perdaC, perdaF, atFib, n, limMin, limAt };
+  RES = [];
+
+  // Sinal no barramento antes do trecho da CTO1 = potOLT (sem conector OLT na planilha)
+  let sinalBarramento = potOLT;
+
+  for (let i = 0; i < n; i++) {
+    const dist  = STATE.dist[i] || 0;
+    const hub   = STATE.hub[i]  || 'Ausente';
+    const ctoSp = STATE.cto[i]  || 'Ausente';
+    const sp2   = STATE.sp2[i]  || 'Ausente';
+    const fusoes= STATE.fus[i]  || 0;
+    const conex = STATE.con[i]  || 0;
+
+    // ── TRECHO ──────────────────────────────────────────────────────
+    const perdaTrecho = (dist / 1000) * atFib;
+    const d28 = sinalBarramento - perdaTrecho;
+
+    // ── SPLITTER HUB (desbalanceado) ─────────────────────────────────
+    const hubData = DESBAL[hub] || { menor:0, maior:0 };
+    const hubAusente = (hub === 'Ausente');
+    const d32 = hubAusente ? null : d28 - hubData.menor;
+    const e32 = hubAusente ? d28  : d28 - hubData.maior;
+
+    // ── SPLITTER CTO (balanceado) ─────────────────────────────────────
+    const atCTO = BAL[ctoSp] || 0;
+    const ctoAusente = (ctoSp === 'Ausente');
+    let d37 = null;
+    if (!ctoAusente) {
+      const base = hubAusente ? d28 : d32;
+      const perdaFus = fusoes * perdaF;
+      const perdaCon = conex  * perdaC;
+      d37 = base - atCTO - perdaFus - perdaCon;
+    }
+
+    // ── 2º SPLITTER (balanceado ou desbalanceado) ─────────────────────
+    const sp2Ausente = (sp2 === 'Ausente');
+    let sinalSp2 = null;
+    if (!sp2Ausente && d37 !== null) {
+      sinalSp2 = d37 - atSplitter2(sp2);
+    }
+
+    RES.push({ i, dist, hub, ctoSp, sp2, fusoes, conex, perdaTrecho, d28, d32, e32, d37, sinalSp2, hubAusente, ctoAusente, sp2Ausente });
+
+    // E32 passa para o próximo trecho no barramento
+    sinalBarramento = e32;
+  }
+
+  renderTabela(n, limMin, limAt);
+  renderCards(n, limMin, limAt);
+  document.getElementById('tabs').style.display = 'block';
+}
+
+const HUBKEYS = Object.keys(DESBAL);
+const CTOKEYS = Object.keys(BAL);
+
+function mkHubSel(i, val) {
+  return `<select id="d_hub_${i}" onchange="onchange_input(${i},'hub',this.value)">${
+    HUBKEYS.map(k=>`<option value="${k}"${k===val?' selected':''}>${k}</option>`).join('')
+  }</select>`;
+}
+function mkCtoSel(i, val) {
+  return `<select id="d_cto_${i}" onchange="onchange_input(${i},'cto',this.value)">${
+    CTOKEYS.map(k=>`<option value="${k}"${k===val?' selected':''}>${k}</option>`).join('')
+  }</select>`;
+}
+
+function mkSp2Sel(i, val) {
+  return `<select id="d_sp2_${i}" onchange="onchange_input(${i},'sp2',this.value)">${
+    TODOS_KEYS.map(k=>`<option value="${k}"${k===val?' selected':''}>${k}</option>`).join('')
+  }</select>`;
+}
+
+// Handler exclusivo para cards mobile — usa prefixo mc_ sem conflito com tabela desktop
+function mcInput(i, field, val) {
+  if (field==='hub')  STATE.hub[i]  = val;
+  if (field==='cto')  STATE.cto[i]  = val;
+  if (field==='sp2')  STATE.sp2[i]  = val;
+  if (field==='dist') STATE.dist[i] = parseFloat(val)||0;
+  if (field==='fus')  STATE.fus[i]  = parseFloat(val)||0;
+  if (field==='con')  STATE.con[i]  = parseFloat(val)||0;
+  calcular();
+}
+
+function onchange_input(i, field, val) {
+  if (field==='hub')  STATE.hub[i]  = val;
+  if (field==='cto')  STATE.cto[i]  = val;
+  if (field==='sp2')  STATE.sp2[i]  = val;
+  if (field==='dist') STATE.dist[i] = parseFloat(val)||0;
+  if (field==='fus')  STATE.fus[i]  = parseFloat(val)||0;
+  if (field==='con')  STATE.con[i]  = parseFloat(val)||0;
+  calcular();
+}
+
+function fmt(v, suf='dBm', dec=2) {
+  if (v===null||v===undefined) return '<span class="dim">—</span>';
+  return (v>=0?'+':'')+v.toFixed(dec)+' '+suf;
+}
+
+function sigCls(v, limMin, limAt) {
+  if (v===null) return 'mono dim';
+  if (v < limMin) return 'mono bad';
+  if (v < limAt)  return 'mono warn';
+  return 'mono ok';
+}
+
+function renderTabela(n, limMin, limAt) {
+  const rows = [
+    { type:'grp', label:'ENTRADAS DO TRECHO' },
+    { type:'in',  key:'dist', label:'Distância do Trecho (metros)' },
+    { type:'in',  key:'hub',  label:'Tipo Splitter HUB (Desbalanceado)' },
+    { type:'in',  key:'fus',  label:'Qtd. Fusões entre DIO e CTO' },
+    { type:'in',  key:'con',  label:'Qtd. Conexões entre DIO e CTO' },
+    { type:'grp', label:'CÁLCULO — SPLITTER HUB' },
+    { type:'res', key:'perdaTrecho', label:'Perda do Trecho (dB)', fmt:(r)=>fmt(-r.perdaTrecho,'dB'), cls:()=>'mono blue' },
+    { type:'res', key:'d28',         label:'Sinal Entrada HUB (dBm)', fmt:(r)=>fmt(r.d28), cls:()=>'mono cyan' },
+    { type:'res', key:'d32',         label:'Saída Menor → Splitter CTO local (dBm)', fmt:(r)=>fmt(r.d32), cls:(r)=>sigCls(r.d32,limMin,limAt) },
+    { type:'res', key:'e32',         label:'Saída Maior → Barramento / Próx. CTO (dBm)', fmt:(r)=>fmt(r.e32), cls:()=>'mono blue' },
+    { type:'grp', label:'SPLITTER CTO (ATENDIMENTO DE CLIENTES)' },
+    { type:'in',  key:'cto',  label:'Tipo Splitter CTO (Balanceado)' },
+    { type:'res', key:'d37',  label:'Sinal Saída Splitter CTO (dBm)', fmt:(r)=>fmt(r.d37), cls:(r)=>sigCls(r.d37,limMin,limAt) },
+    { type:'grp', label:'2º SPLITTER (OPCIONAL)' },
+    { type:'in',  key:'sp2',  label:'Tipo 2º Splitter (Bal. ou Desbal.)' },
+    { type:'res', key:'sinalSp2', label:'Sinal Saída 2º Splitter (dBm)', fmt:(r)=>`<strong>${fmt(r.sinalSp2)}</strong>`, cls:(r)=>sigCls(r.sinalSp2,limMin,limAt) },
+  ];
+
+  const heads = '<th class="lbl"></th>' + RES.map((_,i)=>`<th class="cto-head">CTO ${String(i+1).padStart(2,'0')}</th>`).join('');
+  let body = '';
+
+  rows.forEach(row => {
+    if (row.type==='grp') {
+      body += `<tr><td colspan="${n+1}" class="grp">${row.label}</td></tr>`;
+      return;
+    }
+    body += `<tr><td class="lbl">${row.label}</td>`;
+    RES.forEach((r,i) => {
+      if (row.type==='in') {
+        if (row.key==='dist')
+          body += `<td><input type="number" id="d_dist_${i}" value="${r.dist}" min="0" step="10" onchange="onchange_input(${i},'dist',this.value)"></td>`;
+        else if (row.key==='hub')
+          body += `<td>${mkHubSel(i,r.hub)}</td>`;
+        else if (row.key==='cto')
+          body += `<td>${mkCtoSel(i,r.ctoSp)}</td>`;
+        else if (row.key==='sp2')
+          body += `<td>${mkSp2Sel(i,r.sp2)}</td>`;
+        else if (row.key==='fus')
+          body += `<td><input type="number" id="d_fus_${i}" value="${r.fusoes}" min="0" step="1" onchange="onchange_input(${i},'fus',this.value)"></td>`;
+        else if (row.key==='con')
+          body += `<td><input type="number" id="d_con_${i}" value="${r.conex}" min="0" step="1" onchange="onchange_input(${i},'con',this.value)"></td>`;
+      } else {
+        body += `<td class="${row.cls(r)}">${row.fmt(r)}</td>`;
+      }
+    });
+    body += '</tr>';
+  });
+
+  document.getElementById('tblWrap').innerHTML =
+    `<div class="tbl-wrap"><table class="ct"><thead><tr>${heads}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+function renderCards(n, limMin, limAt) {
+  const wrap = document.getElementById('ctoCards');
+  if (!wrap) return;
+
+  function fmtV(v) {
+    if (v === null) return '—';
+    return (v >= 0 ? '+' : '') + v.toFixed(2) + ' dBm';
+  }
+  function sCls(v) {
+    if (v === null) return 'dim';
+    if (v < limMin) return 'bad';
+    if (v < limAt)  return 'warn';
+    return 'ok';
+  }
+  function sBadgeStyle(v) {
+    if (v === null) return 'background:rgba(255,255,255,0.1);color:#aaa';
+    if (v < limMin) return 'background:#fef2f2;color:#e03e3e';
+    if (v < limAt)  return 'background:#fffbeb;color:#d97706';
+    return 'background:#f0fdf4;color:#16a34a';
+  }
+
+  const html = RES.map((r, i) => {
+    const sigFinal = r.sinalSp2 !== null ? r.sinalSp2 : r.d37;
+
+    // IDs únicos para mobile com prefixo "mc_" para evitar conflito com tabela desktop
+    const inputDist = `<input type="number" id="mc_dist_${i}" value="${r.dist}" min="0" step="50" oninput="mcInput(${i},'dist',this.value)">`;
+    const selHub  = `<select id="mc_hub_${i}" onchange="mcInput(${i},'hub',this.value)">${HUBKEYS.map(k=>`<option value="${k}"${k===r.hub?' selected':''}>${k}</option>`).join('')}</select>`;
+    const selCto  = `<select id="mc_cto_${i}" onchange="mcInput(${i},'cto',this.value)">${CTOKEYS.map(k=>`<option value="${k}"${k===r.ctoSp?' selected':''}>${k}</option>`).join('')}</select>`;
+    const selSp2  = `<select id="mc_sp2_${i}" onchange="mcInput(${i},'sp2',this.value)">${TODOS_KEYS.map(k=>`<option value="${k}"${k===r.sp2?' selected':''}>${k}</option>`).join('')}</select>`;
+    const inputFus = `<input type="number" id="mc_fus_${i}" value="${r.fusoes}" min="0" step="1" oninput="mcInput(${i},'fus',this.value)">`;
+    const inputCon = `<input type="number" id="mc_con_${i}" value="${r.conex}" min="0" step="1" oninput="mcInput(${i},'con',this.value)">`;
+
+    return `<div class="cto-card">
+      <div class="cto-card-head">
+        <span>CTO ${String(i+1).padStart(2,'0')}</span>
+        <span class="sig-badge" style="${sBadgeStyle(sigFinal)}">${fmtV(sigFinal)}</span>
+      </div>
+      <div class="cto-card-body">
+        <div class="cto-section">Trecho</div>
+        <div class="cto-row"><span class="rl">Distância (m)</span><span class="rv">${inputDist}</span></div>
+        <div class="cto-row"><span class="rl">Fusões</span><span class="rv">${inputFus}</span></div>
+        <div class="cto-row"><span class="rl">Conexões</span><span class="rv">${inputCon}</span></div>
+        <div class="cto-section">1º Nível — HUB</div>
+        <div class="cto-row full"><span class="rl">Splitter HUB</span><span class="rv">${selHub}</span></div>
+        <div class="cto-row"><span class="rl">Entrada HUB</span><span class="rv">${fmtV(r.d28)}</span></div>
+        ${!r.hubAusente ? `<div class="cto-row"><span class="rl">Saída → CTO</span><span class="rv ${sCls(r.d32)}">${fmtV(r.d32)}</span></div>` : ''}
+        <div class="cto-section">2º Nível — Splitter</div>
+        <div class="cto-row full"><span class="rl">Splitter CTO</span><span class="rv">${selCto}</span></div>
+        <div class="cto-row"><span class="rl">Saída Splitter</span><span class="rv ${sCls(r.d37)}">${fmtV(r.d37)}</span></div>
+        <div class="cto-section">3º Nível</div>
+        <div class="cto-row full"><span class="rl">2º Splitter</span><span class="rv">${selSp2}</span></div>
+        ${!r.sp2Ausente ? `<div class="cto-row"><span class="rl">Saída 2º Splitter</span><span class="rv ${sCls(r.sinalSp2)}">${fmtV(r.sinalSp2)}</span></div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  wrap.innerHTML = html;
+}
+
+function desenhar() {
+  const container = document.getElementById('diagSVGContainer');
+  if (!container || !RES.length) return;
+  const { limMin, limAt, potOLT } = GP;
+  const n = RES.length;
+
+  const COL   = 190;
+  const OLT_X = 60;
+  const CTO_X = i => OLT_X + 120 + i * COL;
+
+  const Y_BUS = 52;
+  const Y_HUB = 130;
+  const Y_SP1 = 232;
+  const Y_SP2 = 330;
+  const Y_OUT = 412;
+
+  const BW = 124, BH = 46;
+  const HALF = BW / 2;
+  const W = OLT_X + 120 + n * COL + 40;
+  const hasSp2 = RES.some(r => !r.sp2Ausente);
+  const H = hasSp2 ? Y_OUT + 38 : Y_SP1 + 118;
+
+  // ── Color palette ─────────────────────────────────────────────────
+  // Signal status
+  function sigCol(v) {
+    if (v === null) return '#bbb';
+    if (v < limMin) return '#e03e3e';
+    if (v < limAt)  return '#d97706';
+    return '#16a34a';
+  }
+  function sigBorder(v) {
+    if (v === null) return '#ddd';
+    if (v < limMin) return '#e03e3e';
+    if (v < limAt)  return '#d97706';
+    return '#16a34a';
+  }
+  function fmtV(v) {
+    if (v === null) return '—';
+    return (v >= 0 ? '+' : '') + v.toFixed(2) + ' dBm';
+  }
+
+  // Level colors
+  const C_BUS  = { line: '#475569', dot: '#94a3b8', band: 'rgba(71,85,105,0.05)',  border: 'rgba(71,85,105,0.15)'  };
+  const C_HUB  = { box: '#7c3aed', fill: '#faf5ff', label: '#6d28d9', text: '#4c1d95', sub: '#8b5cf6', band: 'rgba(124,58,237,0.04)', border: 'rgba(124,58,237,0.12)' };
+  const C_SP1  = { box: '#0369a1', fill: '#f0f9ff', label: '#075985', text: '#0c4a6e', sub: '#38bdf8', band: 'rgba(3,105,161,0.04)',   border: 'rgba(3,105,161,0.12)'   };
+  const C_SP2  = { box: '#b45309', fill: '#fffbeb', label: '#92400e', text: '#78350f', sub: '#f59e0b', band: 'rgba(180,83,9,0.04)',    border: 'rgba(180,83,9,0.12)'    };
+
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" style="font-family:'IBM Plex Mono',monospace;display:block;background:#fafaf8">
+  <defs>
+    <marker id="arrG" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+      <path d="M0,1 L0,6 L5,3.5 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrP" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+      <path d="M0,1 L0,6 L5,3.5 z" fill="#8b5cf6"/>
+    </marker>
+    <marker id="arrB" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+      <path d="M0,1 L0,6 L5,3.5 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrO" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+      <path d="M0,1 L0,6 L5,3.5 z" fill="#f59e0b"/>
+    </marker>
+  </defs>`;
+
+  function box(x, y, w, h, stroke, fill, r=5, sw=1.4) {
+    s += `<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  }
+  function txt(x, y, text, color, size=10, weight='normal', anchor='middle') {
+    s += `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="middle">${text}</text>`;
+  }
+  function line(x1, y1, x2, y2, color, width=1, dash='') {
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
+  }
+  function arrowLine(x1, y1, x2, y2, marker='arrG', col='#94a3b8') {
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2-5}" stroke="${col}" stroke-width="1.4" marker-end="url(#${marker})"/>`;
+  }
+
+  // ── Level bands ───────────────────────────────────────────────────
+  const bandX = 30, bandW = W - 36;
+  function band(yTop, h, fill, border) {
+    s += `<rect x="${bandX}" y="${yTop}" width="${bandW}" height="${h}" rx="5" fill="${fill}" stroke="${border}" stroke-width="0.8"/>`;
+  }
+  band(Y_BUS - 24, 48, C_BUS.band, C_BUS.border);
+  band(Y_HUB - 34, 68, C_HUB.band, C_HUB.border);
+  band(Y_SP1 - 34, 68, C_SP1.band, C_SP1.border);
+  if (hasSp2) band(Y_SP2 - 34, 68, C_SP2.band, C_SP2.border);
+
+  // ── Level labels — left side pill badges ─────────────────────────
+  // Each badge is centered on its band's Y, pinned at x=bandX-2
+  function levelBadge(y, label, color, bcolor) {
+    const bx = bandX - 2;  // right edge of badge = bandX
+    const bw = 22, bh = 14;
+    // We draw a small vertical pill to the left of the band
+    s += `<rect x="${bx - bw}" y="${y - bh/2}" width="${bw}" height="${bh}" rx="3" fill="${bcolor}22" stroke="${bcolor}" stroke-width="0.8"/>`;
+    s += `<text x="${bx - bw/2}" y="${y}" fill="${color}" font-size="8" font-weight="700" text-anchor="middle" dominant-baseline="middle">${label}</text>`;
+  }
+  levelBadge(Y_BUS, 'BUS', '#475569', '#475569');
+  levelBadge(Y_HUB, '1º',  C_HUB.label, C_HUB.box);
+  levelBadge(Y_SP1, '2º',  C_SP1.label, C_SP1.box);
+  if (hasSp2) levelBadge(Y_SP2, '3º', C_SP2.label, C_SP2.box);
+
+  // ── OLT ──────────────────────────────────────────────────────────
+  box(OLT_X, Y_BUS, 78, 36, '#334155', '#fff', 5, 1.8);
+  txt(OLT_X, Y_BUS - 8, 'OLT', '#1e293b', 10, '700');
+  txt(OLT_X, Y_BUS + 8, fmtV(potOLT), '#64748b', 9);
+
+  // ── Backbone line ─────────────────────────────────────────────────
+  const busStart = OLT_X + 39;
+  const busEnd   = CTO_X(n - 1) + HALF + 12;
+  line(busStart, Y_BUS, busEnd, Y_BUS, C_BUS.line, 2.2);
+
+  // ── Per-CTO ───────────────────────────────────────────────────────
+  RES.forEach((r, i) => {
+    const cx = CTO_X(i);
+    const hubActive = !r.hubAusente;
+    const sp1Active = !r.ctoAusente;
+    const sp2Active = !r.sp2Ausente && r.d37 !== null;
+
+    // CTO column label
+    txt(cx, Y_BUS - 32, `CTO ${String(i+1).padStart(2,'0')}`, '#94a3b8', 9, '700');
+
+    // Tap dot
+    s += `<circle cx="${cx}" cy="${Y_BUS}" r="4" fill="#fff" stroke="${C_BUS.line}" stroke-width="1.8"/>`;
+
+    // Drop line bus → HUB
+    line(cx, Y_BUS + 4, cx, Y_HUB - BH/2, hubActive ? '#c4b5fd' : '#e2e8f0', 1.2, '4,3');
+
+    // Distance label above bus
+    if (r.dist > 0) {
+      const lx = i === 0 ? (busStart + cx) / 2 : (CTO_X(i-1) + cx) / 2;
+      s += `<rect x="${lx-20}" y="${Y_BUS-22}" width="40" height="13" rx="3" fill="#fafaf8" stroke="#e2e8f0" stroke-width="0.8"/>`;
+      txt(lx, Y_BUS - 16, r.dist + 'm', '#94a3b8', 8);
+    }
+
+    // Barramento continuation signal (ramo maior) label between CTOs
+    if (hubActive && i < n - 1) {
+      const midX = (cx + CTO_X(i+1)) / 2;
+      s += `<rect x="${midX-28}" y="${Y_BUS+8}" width="56" height="13" rx="3" fill="${C_HUB.fill}" stroke="${C_HUB.border.replace('0.12','0.3')}" stroke-width="0.8"/>`;
+      txt(midX, Y_BUS + 15, fmtV(r.e32), C_HUB.sub, 8);
+    }
+
+    // ── HUB box (1º nível) ───────────────────────────────────────
+    const hubFill   = hubActive ? C_HUB.fill   : '#f8f8f8';
+    const hubStroke = hubActive ? C_HUB.box     : '#ddd';
+    box(cx, Y_HUB, BW, BH, hubStroke, hubFill, 5, hubActive ? 1.5 : 0.8);
+    txt(cx, Y_HUB - 12, 'HUB', hubActive ? C_HUB.label : '#ccc', 8, '700');
+    txt(cx, Y_HUB + 1,  r.hub, hubActive ? C_HUB.text  : '#ccc', 10, '600');
+    txt(cx, Y_HUB + 14, fmtV(r.d28), hubActive ? '#64748b' : '#ddd', 9);
+
+    // Arrow HUB → SP1
+    if (sp1Active) {
+      const aCol = hubActive ? C_HUB.sub : '#cbd5e1';
+      const aMarker = hubActive ? 'arrP' : 'arrG';
+      arrowLine(cx, Y_HUB + BH/2, cx, Y_SP1 - BH/2, aMarker, aCol);
+      // ramo menor signal label
+      if (hubActive && r.d32 !== null) {
+        const midY = (Y_HUB + BH/2 + Y_SP1 - BH/2) / 2;
+        s += `<rect x="${cx+5}" y="${midY-7}" width="54" height="13" rx="3" fill="${C_HUB.fill}" stroke="${C_HUB.border.replace('0.12','0.3')}" stroke-width="0.8"/>`;
+        txt(cx + 32, midY, fmtV(r.d32), C_HUB.sub, 8);
+      }
+    } else {
+      line(cx, Y_HUB + BH/2, cx, Y_SP1 - BH/2, '#e2e8f0', 1, '3,4');
+    }
+
+    // ── Splitter CTO box (2º nível) ──────────────────────────────
+    const sp1Fill   = sp1Active ? C_SP1.fill   : '#f8f8f8';
+    const sp1Stroke = sp1Active ? C_SP1.box     : '#ddd';
+    box(cx, Y_SP1, BW, BH, sp1Stroke, sp1Fill, 5, sp1Active ? 1.5 : 0.8);
+    txt(cx, Y_SP1 - 12, 'SPLITTER', sp1Active ? C_SP1.label : '#ccc', 8, '700');
+    txt(cx, Y_SP1 + 1,  r.ctoSp, sp1Active ? C_SP1.text  : '#ccc', 10, '600');
+    txt(cx, Y_SP1 + 14, fmtV(r.d37), sp1Active ? '#64748b' : '#ddd', 9);
+
+    if (hasSp2) {
+      if (sp2Active) {
+        arrowLine(cx, Y_SP1 + BH/2, cx, Y_SP2 - BH/2, 'arrB', C_SP1.sub);
+        box(cx, Y_SP2, BW, BH, C_SP2.box, C_SP2.fill, 5, 1.5);
+        txt(cx, Y_SP2 - 12, 'SPLITTER', C_SP2.label, 8, '700');
+        txt(cx, Y_SP2 + 1,  r.sp2, C_SP2.text, 10, '600');
+        txt(cx, Y_SP2 + 14, fmtV(r.sinalSp2), '#64748b', 9);
+        line(cx, Y_SP2 + BH/2, cx, Y_OUT - 14, '#cbd5e1', 1, '2,3');
+        const sc = sigBorder(r.sinalSp2);
+        s += `<rect x="${cx-36}" y="${Y_OUT-13}" width="72" height="24" rx="5" fill="#fff" stroke="${sc}" stroke-width="1.6"/>`;
+        txt(cx, Y_OUT, fmtV(r.sinalSp2), sigCol(r.sinalSp2), 9, '700');
+      } else if (sp1Active) {
+        line(cx, Y_SP1 + BH/2, cx, Y_SP2 - BH/2, '#e2e8f0', 1, '3,4');
+        box(cx, Y_SP2, BW, BH, '#e2e8f0', '#f8f8f8', 5, 0.8);
+        txt(cx, Y_SP2, '—', '#ccc', 11);
+        line(cx, Y_SP2 + BH/2, cx, Y_OUT - 14, '#e2e8f0', 1, '2,3');
+        const sc = sigBorder(r.d37);
+        s += `<rect x="${cx-36}" y="${Y_OUT-13}" width="72" height="24" rx="5" fill="#fff" stroke="${sc}" stroke-width="1.6"/>`;
+        txt(cx, Y_OUT, fmtV(r.d37), sigCol(r.d37), 9, '700');
+      }
+    } else if (sp1Active) {
+      line(cx, Y_SP1 + BH/2, cx, Y_OUT - 14, '#cbd5e1', 1, '2,3');
+      const sc = sigBorder(r.d37);
+      s += `<rect x="${cx-36}" y="${Y_OUT-13}" width="72" height="24" rx="5" fill="#fff" stroke="${sc}" stroke-width="1.6"/>`;
+      txt(cx, Y_OUT, fmtV(r.d37), sigCol(r.d37), 9, '700');
+    }
+  });
+
+  s += `</svg>`;
+  container.innerHTML = s;
+}
+
+function resetar() {
+  document.getElementById('potOLT').value='3';
+  document.getElementById('perdaC').value='0.5';
+  document.getElementById('perdaF').value='0.1';
+  document.getElementById('atFib').value='0.35';
+  document.getElementById('numCTOs').value='4';
+  document.getElementById('limMin').value='-27';
+  document.getElementById('limAt').value='-24';
+  const def = buildDefaults();
+  Object.assign(STATE, def);
+  calcular();
+}
+
+// ── Export functions ──────────────────────────────────────────────────
+function getSVGElement() {
+  return document.querySelector('#diagSVGContainer svg');
+}
+
+function svgToCanvas(svg, scale = 2) {
+  return new Promise((resolve, reject) => {
+    const bbox   = svg.getBoundingClientRect();
+    const W      = Math.round(parseFloat(svg.getAttribute('width'))  || bbox.width);
+    const H      = Math.round(parseFloat(svg.getAttribute('height')) || bbox.height);
+    const canvas = document.createElement('canvas');
+    canvas.width  = W * scale;
+    canvas.height = H * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+
+    // Serialize SVG
+    const serializer = new XMLSerializer();
+    let svgStr = serializer.serializeToString(svg);
+    // Embed fonts inline for standalone export
+    svgStr = svgStr.replace(/(<svg[^>]*)/, `$1 xmlns:xlink="http://www.w3.org/1999/xlink"`);
+
+    const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    const url  = URL.createObjectURL(blob);
+    const img  = new Image();
+    img.onload = () => {
+      ctx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+      resolve(canvas);
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+async function exportarPNG() {
+  const svg = getSVGElement();
+  if (!svg) { alert('Gere o diagrama primeiro.'); return; }
+  const btns = document.querySelectorAll('.export-btn');
+  btns.forEach(b => { b.disabled = true; b.classList.add('loading'); });
+  try {
+    const canvas = await svgToCanvas(svg, 2);
+    const link = document.createElement('a');
+    link.download = `diagrama-ftth-${new Date().toISOString().slice(0,10)}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch(e) {
+    alert('Erro ao exportar PNG: ' + e.message);
+  } finally {
+    btns.forEach(b => { b.disabled = false; b.classList.remove('loading'); });
+  }
+}
+
+async function exportarPDF() {
+  const svg = getSVGElement();
+  if (!svg) { alert('Gere o diagrama primeiro.'); return; }
+  const btns = document.querySelectorAll('.export-btn');
+  btns.forEach(b => { b.disabled = true; b.classList.add('loading'); });
+  try {
+    const svgW = parseFloat(svg.getAttribute('width'));
+    const svgH = parseFloat(svg.getAttribute('height'));
+
+    // Use print-to-PDF approach via a new window with just the diagram
+    const serializer = new XMLSerializer();
+    const svgStr = serializer.serializeToString(svg);
+    const n = GP.n || RES.length;
+    const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Diagrama FTTH — ${n} CTOs</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#fafaf8; font-family:'IBM Plex Mono',monospace; padding:24px; }
+  .header { margin-bottom:18px; }
+  .header h1 { font-size:15px; font-weight:700; color:#1a1a1a; font-family:'IBM Plex Sans',sans-serif; }
+  .header p  { font-size:11px; color:#888; margin-top:3px; font-family:'IBM Plex Mono',monospace; }
+  .diagram { overflow:auto; }
+  svg { max-width:100%; height:auto; display:block; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; font-size:10px; color:#888; margin-top:14px; font-family:'IBM Plex Mono',monospace; }
+  .legend span { display:flex; align-items:center; gap:5px; }
+  .dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+  .footer { margin-top:20px; font-size:10px; color:#bbb; font-family:'IBM Plex Mono',monospace; border-top:1px solid #e8e8e6; padding-top:10px; }
+  @media print {
+    body { padding:16px; }
+    @page { margin:16mm; size:landscape; }
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Diagrama de Topologia — Splitters FTTH</h1>
+  <p>Barramento com ${n} CTO(s) · OLT: ${GP.potOLT >= 0 ? '+' : ''}${GP.potOLT.toFixed(1)} dBm · Gerado em ${new Date().toLocaleString('pt-BR')}</p>
+</div>
+<div class="diagram">${svgStr}</div>
+<div class="legend">
+  <span><span class="dot" style="background:#7c3aed"></span>1º Nível — HUB</span>
+  <span><span class="dot" style="background:#0369a1"></span>2º Nível — Splitter</span>
+  <span><span class="dot" style="background:#b45309"></span>3º Nível</span>
+  <span><span class="dot" style="background:#16a34a"></span>Sinal OK</span>
+  <span><span class="dot" style="background:#d97706"></span>Atenção</span>
+  <span><span class="dot" style="background:#e03e3e"></span>Fora do limite</span>
+</div>
+<div class="footer">Cálculo de Potência — Splitters FTTH · Fibra Óptica Barramento</div>
+<script>window.onload = () => { window.print(); }<\/script>
+</body>
+</html>`;
+
+    const win = window.open('', '_blank', `width=${Math.min(svgW+80, 1400)},height=${svgH+200}`);
+    if (!win) { alert('Permita pop-ups para exportar o PDF.'); return; }
+    win.document.write(html);
+    win.document.close();
+  } catch(e) {
+    alert('Erro ao exportar PDF: ' + e.message);
+  } finally {
+    btns.forEach(b => { b.disabled = false; b.classList.remove('loading'); });
+  }
+}
+
+window.addEventListener('load', calcular);
+</script>
+</body>
+</html>
